@@ -38,6 +38,8 @@ The GPU build also requires Visual Studio C++ x64 build tools and a Windows SDK.
 
 I'd love to hear what you find. Open an issue in this repository with your Canopy and Windows versions, the type of drive, what you did and what happened. Please remove private paths from anything you share. Enjoy exploring your disks!
 
+If Canopy helped you find where your disk space went, you can [buy me a coffee on Ko-fi](https://ko-fi.com/dancem3456).
+
 ## License and credits
 
 Canopy's own code and icon use the [MIT license](LICENSE). The Windows binary includes Microsoft components with their own terms. See [Third-party notices and credits](THIRD-PARTY.md).
