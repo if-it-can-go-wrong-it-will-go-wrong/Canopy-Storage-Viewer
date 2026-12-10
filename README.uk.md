@@ -6,6 +6,10 @@
 
 Canopy показує, що займає місце на диску у Windows. Площа блока відповідає розміру, колір позначає тип файла, а спільний градієнт об’єднує файли однієї папки. Так на карті можна помітити навіть папку, яка виросла завдяки тисячам дрібних файлів. Програма працює з SSD, HDD, USB-накопичувачами й мережевими дисками Windows.
 
+[![Завантажити для Windows](https://img.shields.io/badge/Download_for_Windows-x64-267A64?style=for-the-badge)](https://github.com/if-it-can-go-wrong-it-will-go-wrong/Canopy-Storage-Viewer/releases/latest)
+
+Розпакуйте ZIP і запустіть `Canopy.exe`.
+
 ![Повне вікно Canopy з підказкою над списком дисків, мапою та деталями вибраної папки](docs/images/canopy-storage-viewer.jpg)
 
 *Canopy 1.4.24 показує демонстраційну папку Studio Archive. У виділеній папці Field Recordings — 72 аудіофайли.*

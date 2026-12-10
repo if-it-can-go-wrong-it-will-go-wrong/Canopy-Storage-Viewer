@@ -6,6 +6,10 @@
 
 Canopy shows where your disk space goes on Windows. The area of each tile shows how much space an item occupies. Tiles in the same folder share a shaded surface, so a folder with thousands of small files still stands out. Colors identify file types. Canopy works with SSDs, hard drives, USB drives and Windows network shares.
 
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-x64-267A64?style=for-the-badge)](https://github.com/if-it-can-go-wrong-it-will-go-wrong/Canopy-Storage-Viewer/releases/latest)
+
+Extract the ZIP and run `Canopy.exe`.
+
 ![Full Canopy window with the map controls above the drive list, shaded disk map and selected folder details](docs/images/canopy-storage-viewer.jpg)
 
 *Canopy 1.4.24 showing the Studio Archive demo. The highlighted Field Recordings folder contains 72 audio files.*
