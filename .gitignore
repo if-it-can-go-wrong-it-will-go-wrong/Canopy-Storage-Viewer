@@ -1,0 +1,22 @@
+bin/
+obj/
+.artifacts/
+work/
+publish/
+publish-gpu/
+.vs/
+*.user
+
+# Local settings, credentials and scan snapshots
+.env
+.env.*
+!.env.example
+*.canopy
+*.scanstate
+scan-checkpoints/
+*.log
+/settings.json
+TestResults/
+.idea/
+.DS_Store
+Thumbs.db

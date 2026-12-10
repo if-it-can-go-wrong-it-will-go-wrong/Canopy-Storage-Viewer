@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Canopy</AssemblyName>
+    <RootNamespace>Canopy.App</RootNamespace>
+    <Version>1.4.22-gpu</Version>
+    <Product>Canopy Storage Viewer</Product>
+    <Description>Windows disk space analyzer with shaded folder treemaps</Description>
+    <Copyright>Copyright (c) 2026 Canopy contributors</Copyright>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Canopy.ico</ApplicationIcon>
+    <PublishTrimmed>false</PublishTrimmed>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Localization/ui-strings.json" />
+    <ProjectReference Include="..\Canopy.Core\Canopy.Core.csproj" />
+  </ItemGroup>
+  <Target Name="PublishLicenseNotices" AfterTargets="Publish" Condition="'$(SelfContained)' == 'true'">
+    <ItemGroup>
+      <_CoreRuntime Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.NuGetPackageId)' == 'Microsoft.NETCore.App.Runtime.$(RuntimeIdentifier)'" />
+      <_DesktopRuntime Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.NuGetPackageId)' == 'Microsoft.WindowsDesktop.App.Runtime.$(RuntimeIdentifier)'" />
+      <_Readme Include="$(MSBuildProjectDirectory)/../../LICENSE;$(MSBuildProjectDirectory)/../../README.md;$(MSBuildProjectDirectory)/../../README.uk.md;$(MSBuildProjectDirectory)/../../THIRD-PARTY.md" />
+    </ItemGroup>
+    <Error Condition="'@(_CoreRuntime)' == '' or '@(_DesktopRuntime)' == ''" Text="Cannot locate the runtime packs required to package the license notices." />
+    <Copy SourceFiles="@(_Readme)" DestinationFolder="$(PublishDir)" />
+    <Copy SourceFiles="$(MSBuildSDKsPath)/../../../LICENSE.txt" DestinationFiles="$(PublishDir)/licenses/DOTNET-LIBRARY.txt" />
+    <Copy SourceFiles="@(_CoreRuntime->'%(PackageDirectory)/LICENSE.TXT')" DestinationFiles="$(PublishDir)/licenses/DOTNET-MIT.txt" />
+    <Copy SourceFiles="@(_DesktopRuntime->'%(PackageDirectory)/LICENSE')" DestinationFiles="$(PublishDir)/licenses/DESKTOP-MIT.txt" />
+    <Copy SourceFiles="@(_CoreRuntime->'%(PackageDirectory)/THIRD-PARTY-NOTICES.TXT')" DestinationFiles="$(PublishDir)/licenses/RUNTIME-NOTICES.txt" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)/../../licenses/WPF-NOTICES.txt;$(MSBuildProjectDirectory)/../../licenses/WINFORMS-NOTICES.txt" DestinationFolder="$(PublishDir)/licenses" />
+  </Target>
+</Project>

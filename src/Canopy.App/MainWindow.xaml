@@ -1,0 +1,283 @@
+<Window x:Class="Canopy.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:Canopy.App"
+ Title="{DynamicResource UI.000}" Style="{StaticResource {x:Type Window}}" Width="1540" Height="980" MinWidth="1100" MinHeight="740" WindowStartupLocation="CenterScreen" AllowDrop="True" Drop="Window_Drop" PreviewKeyDown="Window_KeyDown">
+ <Grid x:Name="RootVisual" Margin="20,12,20,0" Background="{DynamicResource Bg}" TextElement.Foreground="{DynamicResource Text}">
+  <Grid.RowDefinitions><RowDefinition Height="52"/><RowDefinition Height="40"/><RowDefinition Height="*"/><RowDefinition Height="30"/></Grid.RowDefinitions>
+  <Grid Grid.Row="0" x:Name="TopBar" Margin="0,0,0,10">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+    <Grid Width="24" Height="24" Margin="0,0,8,0">
+     <Rectangle Fill="#8BE0C0" RadiusX="3" RadiusY="3" Width="14" Height="24" HorizontalAlignment="Left"/>
+     <Rectangle Fill="#5E8FFF" RadiusX="2" RadiusY="2" Width="7" Height="10" HorizontalAlignment="Right" VerticalAlignment="Top"/>
+     <Rectangle Fill="#B788F9" RadiusX="2" RadiusY="2" Width="7" Height="11" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+    </Grid>
+    <TextBlock Text="canopy" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
+   </StackPanel>
+   <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+    <Button Content="←" Click="Back_Click" ToolTip="{DynamicResource UI.015}" Width="30" Height="32" Margin="0,0,4,0" Padding="0" FontSize="18" AutomationProperties.Name="{DynamicResource UI.016}"/>
+    <Button Content="→" Click="Forward_Click" ToolTip="{DynamicResource UI.017}" Width="30" Height="32" Margin="0,0,4,0" Padding="0" FontSize="18" AutomationProperties.Name="{DynamicResource UI.018}"/>
+    <Button Content="↑" Click="Up_Click" ToolTip="{DynamicResource UI.019}" Width="30" Height="32" Margin="0,0,4,0" Padding="0" FontSize="18" AutomationProperties.Name="{DynamicResource UI.020}"/>
+    <Button Content="⌂" Click="Home_Click" ToolTip="{DynamicResource UI.021}" Width="30" Height="32" Margin="0,0,6,0" Padding="0" FontSize="19" AutomationProperties.Name="{DynamicResource UI.022}"/>
+   </StackPanel>
+   <TextBox Grid.Column="2" x:Name="AddressBox" KeyDown="Address_KeyDown" ToolTip="{DynamicResource UI.023}" AutomationProperties.Name="{DynamicResource UI.024}" Height="32" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" MinWidth="140"/>
+   <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+    <Button Content="{DynamicResource UI.025}" Click="Go_Click" FontSize="12" Padding="10,5" Margin="0,0,6,0"/>
+    <Button Content="{DynamicResource UI.005}" Click="OpenFolder_Click" ToolTip="Ctrl+O" FontSize="12" Padding="10,5" Margin="0,0,6,0"/>
+    <Button Content="{DynamicResource UI.006}" x:Name="ScanButton" Style="{StaticResource Primary}" Click="Scan_Click" FontSize="12" Padding="11,5" Margin="0,0,6,0"/>
+    <Button x:Name="StopButton" Content="{DynamicResource UI.004}" Click="Stop_Click" Visibility="Collapsed" FontSize="12" Padding="10,5" Margin="0,0,6,0"/>
+    <ComboBox x:Name="LanguageCombo" Width="60" Height="32" Margin="0,0,6,0" VerticalAlignment="Center" SelectionChanged="Language_Changed" ToolTip="{DynamicResource UI.002}" AutomationProperties.Name="{DynamicResource UI.003}"><ComboBoxItem Content="UA" Tag="uk"/><ComboBoxItem Content="EN" Tag="en"/></ComboBox>
+    <Button x:Name="ThemeButton" Click="Theme_Click" Width="34" Height="32" Padding="8" Margin="0,0,6,0">
+     <Grid Width="16" Height="16"><Path x:Name="ThemeIcon" Stroke="{DynamicResource Text}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/><Path x:Name="ThemeAutoFill" Data="M8,1 A7,7 0 0 0 8,15 Z" Fill="{DynamicResource Text}"/></Grid>
+    </Button>
+    <Button x:Name="MainMenuButton" Content="•••" Click="Menu_Click" AutomationProperties.Name="{DynamicResource UI.007}" FontSize="16" Padding="10,3">
+     <Button.ContextMenu><ContextMenu>
+      <MenuItem Header="{DynamicResource UI.008}" Click="LoadSnapshot_Click" InputGestureText="Ctrl+Shift+O"/>
+      <MenuItem Header="{DynamicResource UI.009}" Click="SaveSnapshot_Click" InputGestureText="Ctrl+S"/>
+      <Separator/>
+      <MenuItem Header="{DynamicResource UI.010}" Click="ExportCsv_Click"/>
+      <MenuItem Header="{DynamicResource UI.011}" Click="ExportPng_Click"/>
+      <Separator/>
+      <MenuItem Header="{DynamicResource UI.012}" Click="Appearance_Click"/>
+      <MenuItem Header="{DynamicResource UI.013}" Click="Issues_Click"/>
+      <MenuItem Header="{DynamicResource UI.014}" Click="Help_Click" InputGestureText="F1"/>
+     </ContextMenu></Button.ContextMenu>
+    </Button>
+   </StackPanel>
+  </Grid>
+  <Grid Grid.Row="1" x:Name="SummaryBar" Margin="0,0,0,10">
+   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <Grid.Resources><Style x:Key="SummaryLabel" TargetType="TextBlock"><Setter Property="FontSize" Value="11"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,0,10,0"/></Style><Style x:Key="SummaryValue" TargetType="TextBlock"><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="VerticalAlignment" Value="Center"/></Style></Grid.Resources>
+   <Border Style="{StaticResource Card}" CornerRadius="6" Margin="0,0,8,0" Padding="10,3">
+    <Border.ToolTip><TextBlock x:Name="LogicalHint" Text="{DynamicResource UI.027}" TextWrapping="Wrap" MaxWidth="380"/></Border.ToolTip>
+    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <TextBlock Text="{DynamicResource Stats.Size}" Style="{StaticResource SummaryLabel}"/>
+     <TextBlock Grid.Column="1" x:Name="LogicalText" Text="—" Style="{StaticResource SummaryValue}"/>
+     <TextBlock Grid.Column="2" x:Name="SummaryWarning" Text="!" Foreground="#E6AD61" FontWeight="Bold" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed"/>
+    </Grid>
+   </Border>
+   <Border Grid.Column="1" Style="{StaticResource Card}" CornerRadius="6" Margin="0,0,8,0" Padding="10,3">
+    <Border.ToolTip><TextBlock x:Name="AllocatedHint" Text="{DynamicResource UI.029}" TextWrapping="Wrap" MaxWidth="380"/></Border.ToolTip>
+    <StackPanel Orientation="Horizontal"><TextBlock Text="{DynamicResource Stats.Allocated}" Style="{StaticResource SummaryLabel}"/><TextBlock x:Name="AllocatedText" Text="—" Style="{StaticResource SummaryValue}" Foreground="{DynamicResource Accent}"/></StackPanel>
+   </Border>
+   <Border Grid.Column="2" Style="{StaticResource Card}" CornerRadius="6" Margin="0,0,8,0" Padding="10,3">
+    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <TextBlock Text="{DynamicResource Stats.Files}" Style="{StaticResource SummaryLabel}"/>
+     <TextBlock Grid.Column="1" x:Name="FilesText" Text="—" Style="{StaticResource SummaryValue}"/>
+     <TextBlock Grid.Column="2" x:Name="FoldersText" Text="{DynamicResource UI.031}" Foreground="{DynamicResource Muted}" FontSize="10" VerticalAlignment="Center" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+    </Grid>
+   </Border>
+   <Border Grid.Column="3" Style="{StaticResource Card}" CornerRadius="6" Padding="10,2" ToolTipService.ShowDuration="15000">
+    <Border.ToolTip>
+     <StackPanel MaxWidth="380">
+      <TextBlock x:Name="CapacityText" Text="{DynamicResource UI.033}" TextWrapping="Wrap"/>
+      <TextBlock x:Name="CapacityScope" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Muted}" Visibility="Collapsed"/>
+      <ItemsControl x:Name="CapacityBreakdown" Margin="0,3,0,0">
+       <ItemsControl.ItemTemplate><DataTemplate>
+        <DockPanel Margin="0,2">
+         <Rectangle DockPanel.Dock="Left" Fill="{Binding Brush, Mode=OneTime}" Width="9" Height="9" RadiusX="2" RadiusY="2" Margin="0,0,6,0"/>
+         <TextBlock Text="{Binding Description, Mode=OneTime}" TextWrapping="Wrap"/>
+        </DockPanel>
+       </DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+     </StackPanel>
+    </Border.ToolTip>
+    <Grid>
+     <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <TextBlock Grid.Column="1" x:Name="VolumePercent" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="5,0,0,0"/>
+     <StackPanel Orientation="Horizontal"><TextBlock Text="{DynamicResource Stats.Free}" Style="{StaticResource SummaryLabel}"/><TextBlock x:Name="FreeText" Text="—" Style="{StaticResource SummaryValue}"/></StackPanel>
+     <Rectangle Grid.Row="1" Grid.ColumnSpan="2" x:Name="SummaryVolumeBar" Height="5" Margin="0,1,0,1" RadiusX="2.5" RadiusY="2.5" Visibility="Collapsed"/>
+    </Grid>
+   </Border>
+  </Grid>
+  <Grid Grid.Row="2">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="264"/></Grid.ColumnDefinitions>
+   <Border Grid.Column="0" Style="{StaticResource Card}" Padding="12">
+    <DockPanel LastChildFill="True">
+     <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <TextBlock Text="{DynamicResource UI.034}" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+      <ComboBox x:Name="WorkersCombo" SelectedIndex="0" ToolTip="{DynamicResource UI.035}"><ComboBoxItem Content="{DynamicResource UI.036}"/><ComboBoxItem Content="{DynamicResource UI.037}"/><ComboBoxItem Content="{DynamicResource UI.038}"/><ComboBoxItem Content="{DynamicResource UI.039}"/><ComboBoxItem Content="{DynamicResource UI.040}"/><ComboBoxItem Content="{DynamicResource UI.041}"/></ComboBox>
+      <TextBlock Text="{DynamicResource UI.042}" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,12,0,0"/>
+     </StackPanel>
+     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel>
+       <DockPanel Margin="0,0,0,10"><TextBlock Text="{DynamicResource UI.043}" Style="{StaticResource Caption}" VerticalAlignment="Center"/><Button Content="↻" Click="RefreshDrives_Click" Padding="6,0" HorizontalAlignment="Right" DockPanel.Dock="Right" ToolTip="{DynamicResource UI.044}"/></DockPanel>
+       <ItemsControl x:Name="DriveList">
+        <ItemsControl.ItemTemplate><DataTemplate>
+         <Button Click="Drive_Click" Tag="{Binding Path}" Margin="0,0,0,7" Padding="10,9" HorizontalContentAlignment="Stretch" ToolTip="{Binding Tooltip}">
+          <StackPanel>
+           <DockPanel><TextBlock Text="{Binding Path}" FontWeight="SemiBold"/><TextBlock Text="{Binding DisplayKind}" Foreground="{DynamicResource Muted}" FontSize="10" HorizontalAlignment="Right" DockPanel.Dock="Right"/></DockPanel>
+           <TextBlock Text="{Binding Label}" FontSize="11" Foreground="{DynamicResource Muted}" Margin="0,3,0,6"/>
+           <ProgressBar Height="3" Maximum="100" Value="{Binding UsedPercent, Mode=OneWay}" Background="{DynamicResource Stroke}" Foreground="{Binding UsageBrush}" BorderThickness="0"/>
+           <TextBlock Text="{Binding FreeLabel}" FontSize="10" Foreground="{DynamicResource Muted}" Margin="0,5,0,0"/>
+          </StackPanel>
+         </Button>
+        </DataTemplate></ItemsControl.ItemTemplate>
+       </ItemsControl>
+       <TextBlock Text="{DynamicResource UI.045}" Style="{StaticResource Caption}" Margin="0,16,0,8"/>
+       <Button Content="{DynamicResource UI.046}" Tag="Documents" Click="Quick_Click" HorizontalContentAlignment="Left" Margin="0,0,0,6"/>
+       <Button Content="{DynamicResource UI.047}" Tag="Downloads" Click="Quick_Click" HorizontalContentAlignment="Left" Margin="0,0,0,6"/>
+       <TextBlock Text="{DynamicResource UI.048}" Style="{StaticResource Caption}" Margin="0,16,0,8"/>
+       <ItemsControl x:Name="RecentList"><ItemsControl.ItemTemplate><DataTemplate>
+        <Button Click="Recent_Click" Tag="{Binding}" ToolTip="{Binding}" Margin="0,0,0,6" HorizontalContentAlignment="Left" Padding="7,6"><TextBlock Text="{Binding}" FontSize="11"/></Button>
+       </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+      </StackPanel>
+     </ScrollViewer>
+    </DockPanel>
+   </Border>
+   <Grid Grid.Column="2">
+    <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition Height="30"/><RowDefinition Height="28"/><RowDefinition Height="*"/><RowDefinition Height="9"/><RowDefinition Height="200" MinHeight="130"/></Grid.RowDefinitions>
+    <Grid>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="94"/><ColumnDefinition Width="148"/></Grid.ColumnDefinitions>
+     <Grid>
+      <TextBox x:Name="SearchBox" TextChanged="Search_Changed" ToolTip="{DynamicResource UI.049}" AutomationProperties.Name="{DynamicResource UI.050}"/>
+      <TextBlock Text="{DynamicResource UI.051}" IsHitTestVisible="False" Margin="12,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}">
+       <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+      </TextBlock>
+     </Grid>
+     <Button Grid.Column="1" Content="{DynamicResource UI.052}" x:Name="FilterButton" Click="Filter_Click" Margin="7,0"/>
+     <ComboBox Grid.Column="2" x:Name="MetricCombo" SelectedIndex="0" SelectionChanged="ViewOptions_Changed" ToolTip="{DynamicResource UI.053}"><ComboBoxItem Content="{DynamicResource UI.054}"/><ComboBoxItem Content="{DynamicResource UI.055}"/></ComboBox>
+    </Grid>
+    <DockPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,0,60,0">
+     <TextBlock x:Name="MapBackendLabel" DockPanel.Dock="Right" Margin="8,0" FontWeight="SemiBold" FontSize="11" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+     <TextBlock x:Name="ViewHeading" Text="{DynamicResource UI.056}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+     <TextBlock x:Name="ViewMeta" Text="{DynamicResource UI.057}" Foreground="{DynamicResource Muted}" FontSize="11" VerticalAlignment="Center"/>
+    </DockPanel>
+    <Grid Grid.Row="2" x:Name="ScanBanner" Margin="2,0,60,5">
+     <DockPanel VerticalAlignment="Top">
+      <Border x:Name="ResumeNotice" DockPanel.Dock="Right" Background="{DynamicResource AccentDark}" CornerRadius="4"
+              Margin="6,0,0,2" Padding="6,0" Visibility="Collapsed" IsHitTestVisible="False">
+       <TextBlock x:Name="ResumeNoticeText" Foreground="{DynamicResource Accent}" FontSize="11"/>
+      </Border>
+      <TextBlock x:Name="ScanProgressText" Text="{DynamicResource Scan.Idle}" Foreground="{DynamicResource Muted}" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+     </DockPanel>
+     <ProgressBar x:Name="ScanActivity" Height="2" IsIndeterminate="False" Visibility="Hidden" VerticalAlignment="Bottom" Foreground="{DynamicResource Accent}" Background="{DynamicResource Stroke}" BorderThickness="0"/>
+    </Grid>
+    <Button Grid.Row="1" Grid.RowSpan="2" x:Name="RefreshFolderButton" Content="↻" Click="Refresh_Click" Width="54" Height="38" FontSize="24"
+            HorizontalAlignment="Right" VerticalAlignment="Center" Padding="0" ToolTip="{DynamicResource UI.058}" AutomationProperties.Name="{DynamicResource UI.058}"/>
+    <Border Grid.Row="3" x:Name="MapPanel" Style="{StaticResource Card}" ClipToBounds="True">
+     <Grid>
+      <local:TreemapControl x:Name="Map" Margin="6" Focusable="True" AutomationProperties.Name="{DynamicResource UI.059}"/>
+      <StackPanel x:Name="MapEmpty" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="490" Margin="30">
+       <TextBlock x:Name="EmptyTitle" Text="{DynamicResource UI.060}" FontSize="27" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"/>
+       <TextBlock x:Name="EmptyHint" Text="{DynamicResource UI.061}" Foreground="{DynamicResource Muted}" FontSize="14" TextAlignment="Center" TextWrapping="Wrap" Margin="0,16,0,24" LineHeight="22"/>
+       <Button Content="{DynamicResource UI.062}" Style="{StaticResource Primary}" Click="OpenFolder_Click" HorizontalAlignment="Center"/>
+       <TextBlock Text="{DynamicResource UI.063}" Foreground="{DynamicResource Muted}" FontSize="11" HorizontalAlignment="Center" Margin="0,24,0,0"/>
+      </StackPanel>
+     </Grid>
+    </Border>
+    <GridSplitter Grid.Row="4" HorizontalAlignment="Stretch" VerticalAlignment="Center" Height="5" Background="Transparent" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"/>
+    <Border Grid.Row="5" Style="{StaticResource Card}" ClipToBounds="True">
+     <TabControl x:Name="ResultsTabs">
+      <TabItem Header="{DynamicResource Results.Files}">
+       <Grid x:Name="ResultsSplit">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="7"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <DockPanel x:Name="FolderContentsPane">
+         <TextBlock DockPanel.Dock="Top" Text="{DynamicResource UI.065}" Foreground="{DynamicResource Accent}" FontSize="12" Margin="10,4,10,6"/>
+       <DataGrid x:Name="FilesGrid" SelectionChanged="Files_SelectionChanged" PreviewMouseLeftButtonDown="Files_LeftClick" PreviewMouseRightButtonDown="Files_RightClick" Sorting="Files_Sorting">
+        <DataGrid.Columns>
+         <DataGridTextColumn Header="{DynamicResource UI.066}" Binding="{Binding DisplayName}" SortMemberPath="Name" Width="*" MinWidth="125"/>
+         <DataGridTextColumn Header="{DynamicResource UI.067}" Binding="{Binding Size}" SortMemberPath="Bytes" Width="84"/>
+         <DataGridTextColumn Header="{DynamicResource UI.068}" Binding="{Binding Share}" SortMemberPath="Bytes" Width="60"/>
+         <DataGridTextColumn Header="{DynamicResource UI.069}" Binding="{Binding Count}" SortMemberPath="FileCount" Width="65"/>
+         <DataGridTextColumn Header="{DynamicResource UI.070}" Binding="{Binding Modified}" SortMemberPath="ModifiedUtc" Width="130"/>
+        </DataGrid.Columns>
+       </DataGrid>
+        </DockPanel>
+        <GridSplitter Grid.Column="1" Width="3" HorizontalAlignment="Center" Background="{DynamicResource Stroke}" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"/>
+        <DockPanel Grid.Column="2" x:Name="LargestPane">
+         <TextBlock DockPanel.Dock="Top" Text="{DynamicResource UI.071}" Foreground="{DynamicResource Accent}" FontSize="12" Margin="10,4,10,6"/>
+       <DataGrid x:Name="LargestGrid" SelectionChanged="Files_SelectionChanged" PreviewMouseLeftButtonDown="Files_LeftClick" PreviewMouseRightButtonDown="Files_RightClick" Sorting="Files_Sorting">
+        <DataGrid.Columns><DataGridTextColumn Header="{DynamicResource UI.072}" Binding="{Binding Name}" SortMemberPath="Name" Width="*" MinWidth="110"/><DataGridTextColumn Header="{DynamicResource UI.067}" Binding="{Binding Size}" SortMemberPath="Bytes" Width="84"/><DataGridTextColumn Header="{DynamicResource UI.073}" Binding="{Binding Directory}" Width="*" MinWidth="110"/></DataGrid.Columns>
+       </DataGrid>
+        </DockPanel>
+       </Grid>
+      </TabItem>
+      <TabItem x:Name="ErrorsTab" Header="{DynamicResource Results.Errors}">
+       <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <TextBlock x:Name="IssuesSummary" Text="{DynamicResource Issues.Empty}" Foreground="{DynamicResource Muted}" Margin="10,6" FontSize="11" TextWrapping="Wrap"/>
+        <DataGrid Grid.Row="1" x:Name="IssuesGrid" RowHeight="NaN" SelectionChanged="Issues_SelectionChanged" PreviewMouseLeftButtonDown="Issues_LeftClick">
+         <DataGrid.Resources><Style x:Key="IssueCell" TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="4,5"/><Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/></Style></DataGrid.Resources>
+         <DataGrid.Columns><DataGridTextColumn Header="{DynamicResource Issues.Path}" Binding="{Binding Path, Mode=OneTime}" ElementStyle="{StaticResource IssueCell}" Width="*" MinWidth="160"/><DataGridTextColumn Header="{DynamicResource Issues.Message}" Binding="{Binding Message, Mode=OneTime}" ElementStyle="{StaticResource IssueCell}" Width="*" MinWidth="180"/></DataGrid.Columns>
+        </DataGrid>
+       </Grid>
+      </TabItem>
+     </TabControl>
+    </Border>
+   </Grid>
+   <Border Grid.Column="2" x:Name="HomePanel" Background="{DynamicResource Bg}">
+    <DockPanel>
+     <StackPanel DockPanel.Dock="Top" Margin="3,8,3,20">
+      <TextBlock Text="{DynamicResource UI.077}" FontSize="28" FontWeight="SemiBold"/>
+      <TextBlock Text="{DynamicResource UI.078}" Foreground="{DynamicResource Muted}" FontSize="14" TextWrapping="Wrap" Margin="0,9,0,14"/>
+      <StackPanel Orientation="Horizontal"><Button Content="{DynamicResource UI.062}" Click="OpenFolder_Click" Style="{StaticResource Primary}" Margin="0,0,10,0"/><Button Content="{DynamicResource UI.079}" Click="LoadSnapshot_Click"/></StackPanel>
+      <TextBlock Text="{DynamicResource UI.080}" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,14,0,0"/>
+     </StackPanel>
+     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl x:Name="HomeDrives">
+       <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+       <ItemsControl.ItemTemplate><DataTemplate>
+        <Button Click="Drive_Click" Tag="{Binding Path}" Margin="4,4,8,8" Padding="18" Background="{DynamicResource Panel}" HorizontalContentAlignment="Stretch" ToolTip="{Binding Tooltip}">
+         <StackPanel>
+          <DockPanel><TextBlock Text="{Binding Path}" FontSize="24" FontWeight="SemiBold"/><TextBlock Text="{Binding DisplayKind}" Foreground="{DynamicResource Accent}" FontSize="12" HorizontalAlignment="Right" DockPanel.Dock="Right" VerticalAlignment="Center"/></DockPanel>
+          <TextBlock Text="{Binding Label}" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,6,0,14"/>
+          <ProgressBar Height="7" Maximum="100" Value="{Binding UsedPercent, Mode=OneWay}" Background="{DynamicResource Stroke}" Foreground="{Binding UsageBrush}" BorderThickness="0"/>
+          <DockPanel Margin="0,12,0,0"><TextBlock Text="{Binding FreeLabel}" FontSize="12"/><TextBlock Text="{Binding TotalLabel}" Foreground="{DynamicResource Muted}" FontSize="12" HorizontalAlignment="Right" DockPanel.Dock="Right"/></DockPanel>
+          <TextBlock Text="{Binding UsedLabel}" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,5,0,0"/>
+         </StackPanel>
+        </Button>
+       </DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+     </ScrollViewer>
+    </DockPanel>
+   </Border>
+   <Border Grid.Column="4" Style="{StaticResource Card}" Padding="16">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+     <StackPanel>
+      <TextBlock Text="{DynamicResource UI.081}" Style="{StaticResource Caption}" Margin="0,0,0,12"/>
+      <TextBlock x:Name="DetailName" Text="{DynamicResource UI.082}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+      <TextBlock x:Name="DetailPath" Text="{DynamicResource UI.083}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="11" Margin="0,8,0,16"/>
+      <Button x:Name="AskAiButton" Content="{DynamicResource AI.Ask}" Click="AskAi_Click" IsEnabled="False" HorizontalAlignment="Left" Padding="12,8" Margin="0,0,0,6">
+       <Button.ContextMenu><ContextMenu><MenuItem x:Name="CopyAiQuestionMenu" Header="{DynamicResource AI.Copy}" Click="CopyAiQuestion_Click"/></ContextMenu></Button.ContextMenu>
+      </Button>
+      <TextBlock x:Name="AiDisclosure" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="10" Margin="0,0,0,14"/>
+      <TextBlock Text="{DynamicResource UI.026}" Style="{StaticResource Caption}"/><TextBlock x:Name="DetailSize" Text="—" FontSize="25" FontWeight="SemiBold" Margin="0,3,0,3"/>
+      <TextBlock x:Name="DetailExact" Text="" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,0,0,14"/>
+      <TextBlock x:Name="DetailOther" Text="" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" LineHeight="21"/>
+      <TextBlock x:Name="DetailWarning" Foreground="{DynamicResource Warning}" TextWrapping="Wrap" Margin="0,10,0,0" FontSize="11"/>
+      <WrapPanel x:Name="ActionPanel" IsEnabled="False" Margin="0,16,0,0">
+       <WrapPanel.Resources><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="FontSize" Value="11"/><Setter Property="Padding" Value="8,7"/></Style></WrapPanel.Resources>
+       <Button Content="{DynamicResource UI.084}" Click="OpenSelected_Click" Margin="0,0,6,6"/>
+       <Button Content="{DynamicResource UI.085}" Click="Reveal_Click" Margin="0,0,0,6"/>
+       <Button Content="{DynamicResource UI.086}" Click="CopyPath_Click" Margin="0,0,6,6"/>
+       <Button Content="{DynamicResource UI.087}" Click="Properties_Click" Margin="0,0,0,6"/>
+       <Button Content="{DynamicResource UI.088}" Click="Rename_Click" Margin="0,0,6,6"/>
+       <Button Content="{DynamicResource UI.089}" Click="Delete_Click" Foreground="#EAA5AF" Margin="0,0,0,6"/>
+      </WrapPanel>
+      <Border Height="1" Background="{DynamicResource Stroke}" Margin="0,20,0,17"/>
+      <TextBlock Text="{DynamicResource UI.090}" Style="{StaticResource Caption}" Margin="0,0,0,10"/>
+      <ItemsControl x:Name="LegendList"><ItemsControl.ItemTemplate><DataTemplate>
+       <Button Click="Category_Click" Tag="{Binding Category}" ToolTip="{Binding DisplayCategory}" Padding="0,5" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch">
+        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="18"/><ColumnDefinition/><ColumnDefinition Width="78"/></Grid.ColumnDefinitions>
+         <Rectangle Fill="{Binding Brush}" Width="9" Height="9" RadiusX="2" RadiusY="2" HorizontalAlignment="Left"/>
+         <TextBlock Grid.Column="1" Text="{Binding DisplayCategory}" FontSize="11"/>
+         <TextBlock Grid.Column="2" Text="{Binding Size}" FontSize="11" Foreground="{DynamicResource Muted}" HorizontalAlignment="Right"/>
+        </Grid>
+       </Button>
+      </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+      <Button Content="{DynamicResource UI.091}" Click="ResetFilter_Click" Margin="0,10,0,0" FontSize="11"/>
+      <Border Height="1" Background="{DynamicResource Stroke}" Margin="0,20,0,16"/>
+      <TextBlock Text="{DynamicResource UI.092}" Style="{StaticResource Caption}" Margin="0,0,0,10"/>
+      <Rectangle x:Name="VolumeBar" Height="8" RadiusX="4" RadiusY="4" Visibility="Collapsed"/>
+      <TextBlock x:Name="VolumeCaption" Text="{DynamicResource UI.093}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="11" Margin="0,8,0,0" LineHeight="18"/>
+      <TextBlock Text="{DynamicResource UI.094}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="10" Margin="0,10,0,0" LineHeight="16"/>
+     </StackPanel>
+    </ScrollViewer>
+   </Border>
+  </Grid>
+  <Grid Grid.Row="3" VerticalAlignment="Center">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <TextBlock x:Name="StatusText" Text="{DynamicResource UI.095}" Foreground="{DynamicResource Muted}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+   <TextBlock Grid.Column="1" x:Name="TimingText" Text="{DynamicResource UI.096}" Foreground="{DynamicResource Muted}" FontSize="11" HorizontalAlignment="Right"/>
+  </Grid>
+ </Grid>
+</Window>
