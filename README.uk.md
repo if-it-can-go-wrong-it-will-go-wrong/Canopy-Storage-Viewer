@@ -1,4 +1,4 @@
-[![Пригостити автора Canopy кавою на Ko-fi](docs/images/buy-me-a-coffee-on-ko-fi.png)](https://ko-fi.com/dancem3456)
+<a href="https://ko-fi.com/dancem3456"><img src="docs/images/buy-me-a-coffee-on-ko-fi.png" alt="Пригостити автора Canopy кавою на Ko-fi" width="50%"></a>
 
 # Canopy Storage Viewer
 
