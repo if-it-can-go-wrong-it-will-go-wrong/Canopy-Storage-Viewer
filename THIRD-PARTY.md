@@ -21,3 +21,7 @@ The optional GPU module, `CanopyGpuNative.dll`, contains Canopy's Direct3D rende
 ## Treemap research
 
 SequoiaView inspired this independent project. Canopy implements its own scanner, renderer and interface. The shaded folder surfaces draw on Jarke J. van Wijk and Huub van de Wetering's *Cushion Treemaps*. The layout also draws on work by Mark Bruls, Kees Huizing and Jarke J. van Wijk. [Cushion Treemaps](https://vanwijk.win.tue.nl/ctm.pdf) · [Squarified Treemaps](https://vanwijk.win.tue.nl/stm.pdf)
+
+## Ko-fi banner
+
+The support banner uses the Ko-fi cup from the [official Ko-fi creator kit](https://more.ko-fi.com/brand-assets). The Ko-fi name and logo belong to Ko-fi.

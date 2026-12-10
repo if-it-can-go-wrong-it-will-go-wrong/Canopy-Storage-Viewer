@@ -1,8 +1,14 @@
+[![Buy me a coffee on Ko-fi](docs/images/buy-me-a-coffee-on-ko-fi.png)](https://ko-fi.com/dancem3456)
+
 # Canopy Storage Viewer
 
 [Українською](README.uk.md)
 
 Canopy shows where your disk space goes on Windows. The area of each tile shows how much space an item occupies. Tiles in the same folder share a shaded surface, so a folder with thousands of small files still stands out. Colors identify file types. Canopy works with SSDs, hard drives, USB drives and Windows network shares.
+
+![Full Canopy window with the shaded disk map, drive list, selected folder details and largest files](docs/images/canopy-storage-viewer-1.4.23.jpg)
+
+*Canopy 1.4.23 showing the Studio Archive demo. The highlighted Field Recordings folder contains 72 audio files.*
 
 ## Why I built it
 
