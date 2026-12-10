@@ -21,22 +21,24 @@ public partial class MainWindow
                 ancestors.TryAdd(ancestor, ancestor.HasDeletedDescendants);
         try
         {
+            var fileTarget = MutationTarget.Capture(leaf.Node, scanned);
+            var folderTarget = MutationTarget.Capture(folder.Node, scanned);
             runScan = (_, _, _, _) => { scans++; return Task.FromResult(scanned); };
-            recycleItem = (_, _) => Task.FromCanceled(new CancellationToken(true));
-            try { await DeleteAndKeepMapAsync(leaf.Node, scanned); throw new InvalidOperationException("Cancellation was swallowed."); }
+            recycleItem = _ => Task.FromCanceled(new CancellationToken(true));
+            try { await DeleteAndKeepMapAsync(leaf.Node, scanned, fileTarget); throw new InvalidOperationException("Cancellation was swallowed."); }
             catch (OperationCanceledException) { }
             Expect(!leaf.Node.IsDeleted && !scanned.HasDeletedItems, "Cancelled deletion marked a file as deleted.");
-            recycleItem = (_, _) => Task.FromException(new IOException("Synthetic deletion failure"));
-            try { await DeleteAndKeepMapAsync(leaf.Node, scanned); throw new InvalidOperationException("Failure was swallowed."); }
+            recycleItem = _ => Task.FromException(new IOException("Synthetic deletion failure"));
+            try { await DeleteAndKeepMapAsync(leaf.Node, scanned, fileTarget); throw new InvalidOperationException("Failure was swallowed."); }
             catch (IOException) { }
             Expect(!leaf.Node.IsDeleted, "Failed deletion marked a file as deleted.");
-            recycleItem = (_, _) => Task.CompletedTask; // No Windows operation or real file deletion.
-            SelectNode(leaf.Node); await DeleteAndKeepMapAsync(leaf.Node, scanned);
+            recycleItem = _ => Task.CompletedTask; // No Windows operation or real file deletion.
+            SelectNode(leaf.Node); await DeleteAndKeepMapAsync(leaf.Node, scanned, fileTarget);
             Expect(scans == 0 && ReferenceEquals(result, scanned) && ReferenceEquals(viewIndex, index) && ReferenceEquals(Map.CurrentLayout, geometry) && Map.RasterRevision == revision && scanned.Root.LogicalBytes == total,
                 "Deletion restarted scanning, changed geometry, or recomputed historic sizes.");
             Expect(leaf.Node.IsDeleted && scanned.HasDeletedItems && !ActionPanel.IsEnabled && !AskAiButton.IsEnabled && DetailWarning.Text.Contains("Видалено"),
                 "Deleted file remained active or had no explicit status.");
-            await DeleteAndKeepMapAsync(folder.Node, scanned);
+            await DeleteAndKeepMapAsync(folder.Node, scanned, folderTarget);
             Expect(folder.Node.Walk().All(n => n.IsDeleted) && scans == 0, "Deleted folder did not disable every descendant.");
             foreach (string theme in new[] { "light", "dark" })
             {

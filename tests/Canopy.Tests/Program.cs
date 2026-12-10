@@ -80,6 +80,9 @@ internal static partial class Program
             await CheckFastScanAsync(root, workspace);
             CheckSystemCategories(workspace);
             await CheckMutationPauseAsync(root);
+            await CheckMutationTargetsAsync(workspace);
+            CheckFilterPaths();
+            await CheckDriveProbesAsync();
             await CheckScanFocusAsync(workspace);
             long expected = 12345 + 50000 + 70000 + 110000 + 333 + 50000 + 777 + 512L * 1024 * 1024;
             Check(scan.Root.LogicalBytes == expected, "logical byte sum including hard-link names");

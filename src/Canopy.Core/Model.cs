@@ -143,13 +143,15 @@ public static class Paths
     public static bool IsWithin(string path, string root) => Equal(path, root) || path.StartsWith(root.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
     public static string Extended(string path) => path.StartsWith(@"\\") ? @"\\?\UNC\" + path[2..] : @"\\?\" + path;
     public static bool IsSafeName(string name) => name.Length > 0 && name is not "." and not ".." && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
-    public static void ValidateMutation(DiskNode node, ScanResult scan)
+    public static void ValidateMutation(DiskNode node, ScanResult scan) => MutationTarget.Capture(node, scan);
+
+    internal static string MutationPath(DiskNode node, ScanResult scan)
     {
-        if (node.IsDeleted) throw new InvalidOperationException("Цей об’єкт уже видалено. Перескануйте, щоб оновити дані.");
+        if (node.IsDeleted || node.Identity.IsDeleted) throw new InvalidOperationException("Цей об’єкт уже видалено. Перескануйте, щоб оновити дані.");
         if (scan.FromSnapshot) throw new InvalidOperationException("Збережений знімок доступний лише для перегляду. Спочатку перескануйте папку.");
-        var path = Normalize(node.FullPath);
-        var root = Normalize(scan.Root.FullPath);
-        if (node.Parent is null || !IsWithin(path, root) || Equal(path, Path.GetPathRoot(path)))
+        var path = Path.GetFullPath(node.FullPath);
+        var root = Path.GetFullPath(scan.Root.FullPath);
+        if (node.Parent is null || Equal(path, root) || !IsWithin(path, root) || Equal(path, Path.GetPathRoot(path)))
             throw new InvalidOperationException("Корінь сканування або диск не можна видаляти чи перейменовувати.");
         foreach (var protectedPath in new[] { Environment.GetFolderPath(Environment.SpecialFolder.Windows),
                      Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
@@ -163,6 +165,6 @@ public static class Paths
             if ((File.GetAttributes(p) & FileAttributes.ReparsePoint) != 0)
                 throw new InvalidOperationException("Шлях проходить через посилання. Відкрийте цільову папку безпосередньо й перескануйте.");
         }
-        _ = File.GetAttributes(path); // Revalidate existence without changing anything.
+        return path;
     }
 }

@@ -34,14 +34,20 @@ public sealed class ViewIndex
     {
         if (!filter.IsActive) return new ViewIndex(metric, filter, null);
         var values = new Dictionary<DiskNode, (long Bytes, long Matches)>();
-        string[] include = filter.Include.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        string[] exclude = filter.Exclude.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var stack = new Stack<(DiskNode Node, string Relative, bool Excluded, bool Visited)>();
-        stack.Push((root, "", false, false));
+        // Backslash escapes wildcard syntax in MatchesSimpleExpression. Match paths with '/'.
+        string search = filter.Search.Replace('\\', '/');
+        string[] include = filter.Include.Replace('\\', '/').Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        string[] exclude = filter.Exclude.Replace('\\', '/').Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        static bool Matches(string mask, DiskNode node, string relative) =>
+            FileSystemName.MatchesSimpleExpression(mask, node.Name, true) ||
+            FileSystemName.MatchesSimpleExpression(mask.AsSpan().TrimStart('/'), relative.AsSpan().TrimStart('/'), true);
+
+        var stack = new Stack<(DiskNode Node, string Relative, bool Visited)>();
+        stack.Push((root, "", false));
         while (stack.TryPop(out var item))
         {
             token.ThrowIfCancellationRequested();
-            var (node, relative, excluded, visited) = item;
+            var (node, relative, visited) = item;
             if (node.IsDirectory)
             {
                 if (visited)
@@ -52,21 +58,18 @@ public sealed class ViewIndex
                     values[node] = (size, count);
                     continue;
                 }
-                excluded |= (filter.HideHidden && (node.Attributes & FileAttributes.Hidden) != 0) ||
-                    exclude.Any(p => FileSystemName.MatchesSimpleExpression(p, node.Name, true) ||
-                        FileSystemName.MatchesSimpleExpression(p, relative, true));
-                stack.Push((node, relative, excluded, true));
-                foreach (var child in node.Children) stack.Push((child, relative + "\\" + child.Name, excluded, false));
+                if ((node != root && filter.HideHidden && (node.Attributes & FileAttributes.Hidden) != 0) ||
+                    exclude.Any(p => Matches(p, node, relative))) continue;
+                stack.Push((node, relative, true));
+                foreach (var child in node.Children) stack.Push((child, relative + "/" + child.Name, false));
             }
             else
             {
                 var size = node.Weight(metric);
-                bool matched = !excluded && (!filter.HideHidden || (node.Attributes & FileAttributes.Hidden) == 0) &&
-                    (filter.Search.Length == 0 || relative.Contains(filter.Search, StringComparison.OrdinalIgnoreCase)) &&
-                    (include.Length == 0 || include.Any(p => FileSystemName.MatchesSimpleExpression(p, node.Name, true) ||
-                        FileSystemName.MatchesSimpleExpression(p, relative.TrimStart('\\'), true))) &&
-                    !exclude.Any(p => FileSystemName.MatchesSimpleExpression(p, node.Name, true) ||
-                        FileSystemName.MatchesSimpleExpression(p, relative.TrimStart('\\'), true)) &&
+                bool matched = (!filter.HideHidden || (node.Attributes & FileAttributes.Hidden) == 0) &&
+                    (search.Length == 0 || relative.Contains(search, StringComparison.OrdinalIgnoreCase)) &&
+                    (include.Length == 0 || include.Any(p => Matches(p, node, relative))) &&
+                    !exclude.Any(p => Matches(p, node, relative)) &&
                     size >= filter.MinBytes && (!filter.MaxBytes.HasValue || size <= filter.MaxBytes.Value) &&
                     (!filter.ModifiedAfterUtc.HasValue || node.ModifiedUtc >= filter.ModifiedAfterUtc.Value) &&
                     (!filter.ModifiedBeforeUtc.HasValue || node.ModifiedUtc < filter.ModifiedBeforeUtc.Value) &&

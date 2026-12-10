@@ -13,7 +13,7 @@ public partial class MainWindow
     private ScanResult? volumeCategoryScan;
     private Dictionary<string, long>? volumeCategoryBytes;
     private Task? volumeCategoriesTask;
-    private Func<string, CancellationToken, VolumeInfo?> readVolumeCapacity = Volumes.ReadCapacity;
+    private DriveProbes capacityProbes = new(Volumes.ReadCapacity, TimeSpan.FromSeconds(5));
     private sealed record VolumeSegment(string Description, Brush Brush);
 
     private void ResetVolumeUsage()
@@ -52,17 +52,10 @@ public partial class MainWindow
         using var probe = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         volumeReadCts = probe;
         RenderVolumeUsage();
-        var read = readVolumeCapacity;
         var token = probe.Token;
         try
         {
-            var task = Task.Run(() =>
-            {
-                using var background = BackgroundWork.Enter();
-                using var io = new NativeIoCancellation(token);
-                return read(path, token);
-            }, token);
-            var volume = await task.WaitAsync(token);
+            var volume = await capacityProbes.ReadAsync(path, token);
             if (ReferenceEquals(volumeReadCts, probe))
             {
                 probedVolume = volume;

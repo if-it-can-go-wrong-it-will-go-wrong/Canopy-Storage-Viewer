@@ -56,7 +56,7 @@ public sealed partial class DiskScanner
                 directory.AllocatedBytes += child.AllocatedBytes;
                 directory.UnknownAllocationCount += child.UnknownAllocationCount;
                 directory.HasDeletedDescendants |= child.IsDeleted || child.HasDeletedDescendants;
-                needsMetadata |= !child.IsDirectory && !child.IsDeleted && child.UnknownAllocationCount > 0;
+                needsMetadata |= !child.IsDeleted && (child.IsDirectory ? child.IdentityOnDisk == default : child.UnknownAllocationCount > 0);
             }
             if (UsesRefinement && directory.EnumerationFinished && !directory.IsDeleted && needsMetadata)
             {

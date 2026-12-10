@@ -59,14 +59,14 @@ public partial class MainWindow
         var node = selected!; var scanned = FileActionScan()!;
         try
         {
-            Paths.ValidateMutation(node, scanned);
+            SetFileOperation(true);
+            var target = await Task.Run(() => MutationTarget.Capture(node, scanned));
+            if (closing || !IsCurrentActionScan(scanned)) return;
             var dialog = new NameWindow(node.Name) { Owner = this };
             if (dialog.ShowDialog() != true) return;
             if (!Paths.IsSafeName(dialog.Value) || dialog.Value.EndsWith('.') || dialog.Value.EndsWith(' '))
                 throw new ArgumentException(UiText.T("У назві не можна використовувати \\ / : * ? \" < > |, крапку або пробіл у кінці."));
-            Paths.ValidateMutation(node, scanned);
-            SetFileOperation(true);
-            await RenameAndKeepMapAsync(node, scanned, dialog.Value);
+            await RenameAndKeepMapAsync(node, scanned, dialog.Value, target);
         }
         catch (Exception ex) { ShowError(ex); }
         finally { SetFileOperation(false); }
@@ -77,14 +77,14 @@ public partial class MainWindow
         var node = selected!; var scanned = FileActionScan()!;
         try
         {
-            Paths.ValidateMutation(node, scanned);
+            SetFileOperation(true);
+            var target = await Task.Run(() => MutationTarget.Capture(node, scanned));
+            if (closing || !IsCurrentActionScan(scanned)) return;
             string message = UiText.F("Видалити {0}?\n\n{1}\n\nРозмір файлів: {2}.\n\n", (node.IsDirectory ? UiText.T("папку з усім її вмістом") : UiText.T("файл")), node.FullPath, Display.Bytes(node.LogicalBytes)) +
                 UiText.T("Windows спробує перенести об’єкт до Кошика. Якщо накопичувач не підтримує Кошик (наприклад, мережевий), Windows покаже окреме підтвердження остаточного видалення.");
             if (SystemFiles.Warning(node) is { } systemWarning) message = UiText.T(systemWarning) + "\n\n" + message;
             if (MessageBox.Show(this, message, UiText.T("Підтвердження видалення"), MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
-            Paths.ValidateMutation(node, scanned);
-            SetFileOperation(true);
-            await DeleteAndKeepMapAsync(node, scanned);
+            await DeleteAndKeepMapAsync(node, scanned, target);
         }
         catch (OperationCanceledException) { StatusText.Text = UiText.T("Видалення скасовано."); }
         catch (Exception ex) { ShowError(ex); }
@@ -106,7 +106,7 @@ public partial class MainWindow
     private void Help_Click(object sender, RoutedEventArgs e)
     {
         new TextWindow(UiText.T("Canopy • довідка"), UiText.T("""
-Canopy 1.4.22 GPU — аналіз дискового простору
+Canopy 1.4.23 GPU — аналіз дискового простору
 
 ШВИДКИЙ ПЕРЕГЛЯД
 Спочатку програма швидко збирає імена, структуру папок і логічні розміри файлів. Карта стає доступною під час читання. Потім окремий етап уточнює фактично виділені блоки та повторні жорсткі посилання. Поки уточнення триває, замість невідомого розміру показано «…» або «≥», у деталях — «уточнюється…». Якщо точний розмір недоступний і після завершення, це явно зазначено. Файли, які змінилися між етапами, потрапляють у журнал помилок.

@@ -61,17 +61,18 @@ public partial class MainWindow
             Expect(ActionPanel.IsEnabled && FileActionsAllowed() && FileActionScan()?.Root == finished.Root, "Live preview file actions stayed disabled.");
             SetFileOperation(true); Expect(!ActionPanel.IsEnabled, "Concurrent file actions remained enabled."); SetFileOperation(false);
             var actionScan = FileActionScan()!; string oldPath = file.FullPath;
-            renameItem = (_, _, _) => Task.FromException(new IOException("Synthetic rename failure"));
-            try { await RenameAndKeepMapAsync(file, actionScan, "failed.bin"); throw new InvalidOperationException("Rename failure was swallowed."); }
+            var target = MutationTarget.Capture(file, actionScan);
+            renameItem = (_, _) => Task.FromException(new IOException("Synthetic rename failure"));
+            try { await RenameAndKeepMapAsync(file, actionScan, "failed.bin", target); throw new InvalidOperationException("Rename failure was swallowed."); }
             catch (IOException) { }
             Expect(file.FullPath == oldPath, "Failed live rename changed metadata.");
-            renameItem = (_, _, _) => Task.CompletedTask;
-            await RenameAndKeepMapAsync(file, actionScan, "renamed.bin");
+            renameItem = oldRename;
+            await RenameAndKeepMapAsync(file, actionScan, "renamed.bin", target);
             var actual = DiskScanner.FindNode(finished.Root, file.FullPath);
             Expect(actual is not null && actual.Name == "renamed.bin" && engine.Preview()!.Walk().Any(n => n.Name == "renamed.bin") && scans == 3,
                 "Live rename was lost in the scanner/preview or restarted scanning.");
-            recycleItem = (_, _) => Task.CompletedTask;
-            await DeleteAndKeepMapAsync(file, actionScan);
+            recycleItem = confirmed => { confirmed.Revalidate(); return Task.CompletedTask; };
+            await DeleteAndKeepMapAsync(file, actionScan, MutationTarget.Capture(file, actionScan));
             Expect(file.IsDeleted && actual!.IsDeleted && finished.Root.HasDeletedDescendants && !ActionPanel.IsEnabled && scans == 3,
                 "Live deletion did not persist into the final tree or restarted scanning.");
             scanning = false; scanner = null; result = finished; finished.HasDeletedItems = finished.Root.HasDeletedDescendants;

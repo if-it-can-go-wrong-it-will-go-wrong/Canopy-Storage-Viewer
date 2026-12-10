@@ -12,6 +12,7 @@ public static class Volumes
     private static extern SafeFileHandle CreateFileW(string name, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool DeviceIoControl(SafeFileHandle device, uint code, byte[] input, uint inputSize, byte[] output, uint outputSize, out uint returned, IntPtr overlapped);
+    internal static readonly DriveProbes Details = new(Read, TimeSpan.FromSeconds(2.5));
     public static string[] Roots() => Directory.GetLogicalDrives();
     public static string BasicKind(string path) => path.StartsWith(@"\\", StringComparison.Ordinal) ? "Мережа" :
         GetDriveTypeW(Path.GetPathRoot(path) ?? path) switch { 2 => "USB / знімний", 4 => "Мережа", 5 => "Оптичний", 6 => "RAM", _ => "Локальний" };

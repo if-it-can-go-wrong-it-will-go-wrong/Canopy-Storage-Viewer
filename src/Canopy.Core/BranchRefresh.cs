@@ -34,14 +34,14 @@ internal sealed class BranchRefresh
             removedIssues += node.ScanErrorCount;
             if (node.IsLink) removedLinks++;
             if (node.IsDuplicateLink) removedDuplicates++;
-            if (node.IdentityOnDisk != default) affected.Add(node.IdentityOnDisk);
+            if (!node.IsDirectory && !node.IsLink && node.IdentityOnDisk != default) affected.Add(node.IdentityOnDisk);
             else if (!node.IsDirectory && !node.IsLink) removedUnknownIds++;
         }
         foreach (var node in replacement.Walk())
         {
             token.ThrowIfCancellationRequested();
             SystemFiles.Initialize(node);
-            if (node.IdentityOnDisk != default) affected.Add(node.IdentityOnDisk);
+            if (!node.IsDirectory && !node.IsLink && node.IdentityOnDisk != default) affected.Add(node.IdentityOnDisk);
         }
 
         long duplicates = existing.DuplicateLinkCount - removedDuplicates + fresh.DuplicateLinkCount;
@@ -53,7 +53,7 @@ internal sealed class BranchRefresh
             foreach (var node in WalkExcept(existing.Root, previous).Concat(replacement.Walk()))
             {
                 token.ThrowIfCancellationRequested();
-                if (!affected.Contains(node.IdentityOnDisk)) continue;
+                if (node.IsDirectory || node.IsLink || !affected.Contains(node.IdentityOnDisk)) continue;
                 bool duplicate = !seen.Add(node.IdentityOnDisk);
                 if (duplicate == node.IsDuplicateLink) continue;
                 links.Add((node, duplicate)); duplicates += duplicate ? 1 : -1;

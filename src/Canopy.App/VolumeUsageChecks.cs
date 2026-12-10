@@ -9,7 +9,7 @@ public partial class MainWindow
     private async Task CheckVolumeUsageAsync(string png)
     {
         var savedRunner = runScan;
-        var savedReader = readVolumeCapacity;
+        var savedReader = capacityProbes;
         var previousFolder = settings.LastFolder;
         bool previousStopped = settings.LastLocationStopped;
         var recent = settings.RecentPaths.ToList();
@@ -28,7 +28,7 @@ public partial class MainWindow
         try
         {
             runScan = (_, _, _, token) => finishScan.Task.WaitAsync(token);
-            readVolumeCapacity = (requested, _) => Paths.Equal(requested, path) ? volume : null;
+            capacityProbes = new((requested, _) => Paths.Equal(requested, path) ? volume : null, TimeSpan.FromSeconds(5));
             var scan = ScanPathAsync(path);
             var deadline = System.Diagnostics.Stopwatch.StartNew();
             while (probedVolume is null && deadline.ElapsedMilliseconds < 3000)
@@ -60,7 +60,7 @@ public partial class MainWindow
         {
             finishScan.TrySetCanceled();
             runScan = savedRunner;
-            readVolumeCapacity = savedReader;
+            capacityProbes = savedReader;
             settings.LastFolder = previousFolder;
             settings.LastLocationStopped = previousStopped;
             settings.RecentPaths = recent;

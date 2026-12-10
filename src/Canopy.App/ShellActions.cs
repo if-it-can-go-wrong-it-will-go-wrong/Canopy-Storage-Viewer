@@ -24,7 +24,7 @@ internal static class ShellActions
     public static void Reveal(string path) => Process.Start(new ProcessStartInfo("explorer.exe") { Arguments = "/select,\"" + path + "\"", UseShellExecute = true });
     public static void Properties(IntPtr owner, string path)
     { if (!SHObjectProperties(owner, 2, path, null)) throw new IOException(UiText.T("Не вдалося відкрити властивості.")); }
-    public static Task RecycleAsync(string path, bool directory)
+    public static Task RecycleAsync(MutationTarget target)
     {
         var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
@@ -32,8 +32,9 @@ internal static class ShellActions
             try
             {
                 // Windows owns the operation and all prompts. Never silently accept a permanent-delete fallback.
-                if (directory) FileSystem.DeleteDirectory(path, UIOption.AllDialogs, RecycleOption.SendToRecycleBin, UICancelOption.ThrowException);
-                else FileSystem.DeleteFile(path, UIOption.AllDialogs, RecycleOption.SendToRecycleBin, UICancelOption.ThrowException);
+                target.Revalidate();
+                if (target.IsDirectory) FileSystem.DeleteDirectory(target.FullPath, UIOption.AllDialogs, RecycleOption.SendToRecycleBin, UICancelOption.ThrowException);
+                else FileSystem.DeleteFile(target.FullPath, UIOption.AllDialogs, RecycleOption.SendToRecycleBin, UICancelOption.ThrowException);
                 tcs.SetResult();
             }
             catch (Exception e) { tcs.SetException(e); }

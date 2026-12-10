@@ -5,15 +5,15 @@ namespace Canopy.App;
 
 public partial class MainWindow
 {
-    private Func<string, bool, Task> recycleItem = ShellActions.RecycleAsync;
+    private Func<MutationTarget, Task> recycleItem = ShellActions.RecycleAsync;
 
-    private async Task DeleteAndKeepMapAsync(DiskNode node, ScanResult scanned)
+    private async Task DeleteAndKeepMapAsync(DiskNode node, ScanResult scanned, MutationTarget target)
     {
         var engine = ReferenceEquals(scanner?.LiveRoot, scanned.Root) ? scanner : null;
         var source = DiskScanner.FindNode(scanned.Root, node.FullPath) ?? node;
         using var pause = engine?.PauseForMutation();
         // Mark only successful operations. Cancelled/failed Windows operations keep their state.
-        await recycleItem(node.FullPath, node.IsDirectory);
+        await recycleItem(target);
         if (engine is not null) await Task.Run(() => engine.DeleteKnownNode(source));
         else DiskScanner.MarkDeleted(source);
         DiskScanner.MarkDeleted(node);

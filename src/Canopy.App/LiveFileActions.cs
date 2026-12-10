@@ -4,8 +4,7 @@ namespace Canopy.App;
 
 public partial class MainWindow
 {
-    private Func<string, string, bool, Task> renameItem = (path, destination, directory) => Task.Run(() =>
-    { if (directory) Directory.Move(path, destination); else File.Move(path, destination); });
+    private Func<MutationTarget, string, Task> renameItem = (target, name) => Task.Run(() => target.Rename(name));
 
     private ScanResult? FileActionScan()
     {
@@ -28,13 +27,12 @@ public partial class MainWindow
         }
         finally { syncing = false; }
     }
-    private async Task RenameAndKeepMapAsync(DiskNode node, ScanResult scanned, string name)
+    private async Task RenameAndKeepMapAsync(DiskNode node, ScanResult scanned, string name, MutationTarget target)
     {
         var engine = ReferenceEquals(scanner?.LiveRoot, scanned.Root) ? scanner : null;
         var source = DiskScanner.FindNode(scanned.Root, node.FullPath) ?? throw new IOException(UiText.T("Об’єкт більше не доступний у поточному скануванні."));
-        string path = node.FullPath, destination = Path.Combine(Path.GetDirectoryName(path)!, name);
         using var pause = engine?.PauseForMutation();
-        await renameItem(path, destination, node.IsDirectory);
+        await renameItem(target, name);
         if (engine is not null) await Task.Run(() => engine.RenameKnownNode(source, name));
         else { source.Name = name; SystemFiles.Reclassify(source); }
         node.Name = name;

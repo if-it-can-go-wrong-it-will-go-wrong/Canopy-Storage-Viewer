@@ -31,7 +31,8 @@ public partial class MainWindow : Window
     private FilterSpec filter = new();
     private CancellationTokenSource? scanCts, viewCts;
     private readonly List<DiskNode> history = [];
-    private int historyPosition = -1, driveGeneration;
+    private int historyPosition = -1;
+    private Task? refreshingDrives;
     private bool scanning, previewUpdating, syncing, ready, closing, fileOperation;
     private string scanPath = "";
     private bool readonlyTest;
@@ -118,19 +119,19 @@ public partial class MainWindow : Window
         RefreshThemeButton(); Map.RefreshOverlay();
         RenderVolumeUsage();
     }
-    private async Task RefreshDrivesAsync()
+    private Task RefreshDrivesAsync() => refreshingDrives is { IsCompleted: false } ? refreshingDrives : refreshingDrives = ReadDriveRowsAsync();
+
+    private async Task ReadDriveRowsAsync()
     {
-        int generation = ++driveGeneration;
         drives.Clear();
         try
         {
-            foreach (var root in Volumes.Roots()) drives.Add(new DriveRow { Path = root, Kind = Volumes.BasicKind(root) });
+            foreach (var root in Volumes.Roots()) drives.Add(new DriveRow { Path = root });
             await Task.WhenAll(drives.ToArray().Select(async row =>
             {
-                var task = Task.Run(() => Volumes.Read(row.Path));
-                var completed = await Task.WhenAny(task, Task.Delay(2500));
-                if (generation != driveGeneration || closing) return;
-                row.Set(completed == task ? await task : null);
+                var info = await Volumes.Details.ReadAsync(row.Path);
+                if (closing) return;
+                row.Set(info);
                 if (row.Volume is { } volume && volumePath is { } path && Paths.Equal(path, row.Path) && probedVolume is null)
                 {
                     cachedVolume = volume;
@@ -138,7 +139,7 @@ public partial class MainWindow : Window
                 }
             }));
         }
-        catch (Exception ex) { ShowError(ex); }
+        catch (Exception ex) { if (!closing) ShowError(ex); }
     }
     public Task ScanPathAsync(string path) => ScanPathAsync(path, null);
     private async Task ScanPathAsync(string path, string? restoreFolder)

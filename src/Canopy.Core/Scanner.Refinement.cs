@@ -88,20 +88,28 @@ public sealed partial class DiskScanner
                 if (directory.IsDeleted) return;
                 string path = directory.FullPath;
                 long version = Interlocked.Read(ref mutationRevision);
-                var remaining = directory.Children.Where(n => !n.IsDirectory && !n.IsDeleted && n.UnknownAllocationCount > 0)
+                var remaining = directory.Children.Where(n => !n.IsDeleted && (n.IsDirectory ? n.IdentityOnDisk == default : n.UnknownAllocationCount > 0))
                     .ToDictionary(n => n.Name, StringComparer.Ordinal);
                 if (remaining.Count == 0) return;
                 Volatile.Write(ref currentPath, path);
                 void Add(NativeEntry entry)
                 {
                     if (directory.IsDeleted) throw new OperationCanceledException();
-                    if (!entry.AllocationKnown || !remaining.TryGetValue(entry.Name, out var node) || node.IsDeleted || node.UnknownAllocationCount == 0) return;
+                    if (!entry.AllocationKnown || !remaining.TryGetValue(entry.Name, out var node) || node.IsDeleted) return;
+                    if (node.IsDirectory)
+                    {
+                        if (entry.Attributes.HasFlag(FileAttributes.Directory) && entry.CreatedUtc == node.CreatedUtc && entry.ModifiedUtc == node.ModifiedUtc)
+                            node.IdentityOnDisk = entry.Id;
+                        remaining.Remove(entry.Name);
+                        return;
+                    }
+                    if (node.UnknownAllocationCount == 0) return;
                     if ((entry.Attributes & FileAttributes.Directory) != 0 || entry.Length != node.LogicalBytes || entry.ModifiedUtc != node.ModifiedUtc || entry.CreatedUtc != node.CreatedUtc)
                     { remaining.Remove(entry.Name); RecordMetadataIssue(node, "Файл змінився під час сканування; точний розмір на диску не підтверджено."); return; }
                     long allocation = entry.Allocated;
+                    node.IdentityOnDisk = entry.Id;
                     if (!node.IsLink && entry.Id != default)
                     {
-                        node.IdentityOnDisk = entry.Id;
                         node.UnsharedAllocation = entry.Allocated;
                         Interlocked.Decrement(ref unknownIds);
                         if (!RememberIdentity(entry.Id))
@@ -119,7 +127,7 @@ public sealed partial class DiskScanner
                 { continue; }
                 if (version != Interlocked.Read(ref mutationRevision) && attempt < 2) continue;
                 foreach (var node in remaining.Values)
-                    if (!node.IsDeleted) RecordMetadataIssue(node, "Не вдалося підтвердити файл під час уточнення розміру на диску. Оновіть сканування.");
+                    if (!node.IsDirectory && !node.IsDeleted) RecordMetadataIssue(node, "Не вдалося підтвердити файл під час уточнення розміру на диску. Оновіть сканування.");
                 return;
             }
         }

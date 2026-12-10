@@ -103,7 +103,7 @@ internal static partial class Program
             Check(scanner.FocusedScopeFinished && !pending.IsCompleted && DiskScanner.FindNode(scanner.LiveRoot!, Path.Combine(focusRoot, "B"))!.UnknownAllocationCount == 0,
                 "navigation during refinement completes the selected folder and pauses outer allocation jobs");
             scanner.FocusOnPath(focusRoot); var finished = await pending;
-            Check(finished.Root.UnknownAllocationCount == 0 && finished.NativeDirectoryCount == 4 && finished.RefinementDirectoryCount == 3,
+            Check(finished.Root.UnknownAllocationCount == 0 && finished.NativeDirectoryCount == 4 && finished.RefinementDirectoryCount == 4,
                 "returning to the root resumes pending allocation work without repeating discovery or completed refinement");
         }
         finally { release.Set(); scanner.FocusOnPath(focusRoot); }

@@ -151,8 +151,7 @@ public sealed partial class DiskScanner
             using var probe = CancellationTokenSource.CreateLinkedTokenSource(token);
             probe.CancelAfter(1200);
             var probeToken = probe.Token;
-            var volumeTask = Task.Run(() => { using var io = new NativeIoCancellation(probeToken); return Volumes.Read(path, probeToken); }, probeToken);
-            try { volume = await volumeTask.WaitAsync(probeToken); }
+            try { volume = await Volumes.Details.ReadAsync(path, probeToken); }
             catch (OperationCanceledException) when (probeToken.IsCancellationRequested) { }
         }
         return new ScanResult { Root = root, StartedUtc = started, Elapsed = elapsedBeforeResume + watch.Elapsed, Cancelled = token.IsCancellationRequested, HasDeletedItems = root.HasDeletedDescendants,
@@ -191,7 +190,7 @@ public sealed partial class DiskScanner
             bool isReparse = (entry.Attributes & FileAttributes.ReparsePoint) != 0;
             bool isLink = isReparse && (entry.ReparseTag == 0 || (entry.ReparseTag & 0x20000000) != 0);
             var node = new DiskNode { Name = entry.Name, Parent = dir, IsDirectory = isDir, Attributes = entry.Attributes,
-                ModifiedUtc = entry.ModifiedUtc, CreatedUtc = entry.CreatedUtc, IsLink = isLink,
+                ModifiedUtc = entry.ModifiedUtc, CreatedUtc = entry.CreatedUtc, IsLink = isLink, IdentityOnDisk = entry.Id,
                 LogicalBytes = isDir ? 0 : entry.Length, AllocatedBytes = isDir ? 0 : entry.Allocated,
                 FileCount = isDir ? 0 : 1, UnknownAllocationCount = !isDir && !entry.AllocationKnown ? 1 : 0,
                 EnumerationFinished = !isDir || isLink };
@@ -207,7 +206,6 @@ public sealed partial class DiskScanner
                 if (!isLink && entry.Id == default) Interlocked.Increment(ref unknownIds);
                 if (entry.AllocationKnown && !isLink && entry.Id != default)
                 {
-                    node.IdentityOnDisk = entry.Id;
                     node.UnsharedAllocation = entry.Allocated;
                     if (!RememberIdentity(entry.Id))
                     {
@@ -290,7 +288,8 @@ public sealed partial class DiskScanner
                 Interlocked.Add(ref ancestor.DirectoryCount, localDirs);
                 Interlocked.Add(ref ancestor.UnknownAllocationCount, localUnknown);
             }
-            if (UsesRefinement && !dir.IsDeleted && localUnknown > 0 && !token.IsCancellationRequested)
+            if (UsesRefinement && !dir.IsDeleted && !token.IsCancellationRequested &&
+                (localUnknown > 0 || children.Exists(child => child.IsDirectory && child.IdentityOnDisk == default)))
                 lock (scopeGate) { metadataQueue.Enqueue(dir); metadataTotal++; }
         }
     }
