@@ -24,6 +24,8 @@ public partial class MainWindow
             {
                 engine.BeforeRefinement = (directory, cancellation) =>
                 {
+                    // This check pauses file-allocation work. Directory-only identity batches can run first.
+                    if (!directory.Children.Any(child => !child.IsDirectory && child.UnknownAllocationCount > 0)) return;
                     if (Interlocked.Increment(ref ordinal) == 1)
                     { firstDirectory = directory; firstEntered.Set(); firstRelease.Wait(cancellation); }
                     else { secondEntered.Set(); restRelease.Wait(cancellation); }
