@@ -1,4 +1,13 @@
 {
+  "MapGuide.Heading": "КЛІКИ НА КАРТІ",
+  "MapGuide.Click": "Клік або Ctrl + клік",
+  "MapGuide.Select": "Спершу папка, далі — файли в ній.",
+  "MapGuide.Double": "Подвійний клік",
+  "MapGuide.Level": "Відкрити на рівень глибше.",
+  "MapGuide.CtrlDouble": "Ctrl + подвійний клік",
+  "MapGuide.Parent": "Відкрити папку цього файла.",
+  "MapGuide.Right": "Правий клік",
+  "MapGuide.Menu": "Дії з вибраним об’єктом.",
   "Stats.Size": "Розмір файлів",
   "Stats.Allocated": "Виділено",
   "Stats.Files": "Файлів",

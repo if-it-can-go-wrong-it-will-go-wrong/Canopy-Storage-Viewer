@@ -91,7 +91,33 @@
   </Grid>
   <Grid Grid.Row="2">
    <Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="264"/></Grid.ColumnDefinitions>
-   <Border Grid.Column="0" Style="{StaticResource Card}" Padding="12">
+   <DockPanel Grid.Column="0">
+    <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="12,9" Margin="0,0,0,8">
+     <StackPanel>
+      <StackPanel.Resources>
+       <Style x:Key="GestureKey" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Margin" Value="0,4,0,0"/>
+       </Style>
+       <Style x:Key="GestureAction" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+       </Style>
+      </StackPanel.Resources>
+      <TextBlock x:Name="MapGuideHeading" Style="{StaticResource Caption}" Text="{DynamicResource MapGuide.Heading}"/>
+      <TextBlock Style="{StaticResource GestureKey}" Text="{DynamicResource MapGuide.Click}"/>
+      <TextBlock Style="{StaticResource GestureAction}" Text="{DynamicResource MapGuide.Select}"/>
+      <TextBlock Style="{StaticResource GestureKey}" Text="{DynamicResource MapGuide.Double}"/>
+      <TextBlock Style="{StaticResource GestureAction}" Text="{DynamicResource MapGuide.Level}"/>
+      <TextBlock Style="{StaticResource GestureKey}" Text="{DynamicResource MapGuide.CtrlDouble}"/>
+      <TextBlock Style="{StaticResource GestureAction}" Text="{DynamicResource MapGuide.Parent}"/>
+      <TextBlock Style="{StaticResource GestureKey}" Text="{DynamicResource MapGuide.Right}"/>
+      <TextBlock Style="{StaticResource GestureAction}" Text="{DynamicResource MapGuide.Menu}"/>
+     </StackPanel>
+    </Border>
+    <Border Style="{StaticResource Card}" Padding="12">
     <DockPanel LastChildFill="True">
      <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
       <TextBlock Text="{DynamicResource UI.034}" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
@@ -123,7 +149,8 @@
       </StackPanel>
      </ScrollViewer>
     </DockPanel>
-   </Border>
+    </Border>
+   </DockPanel>
    <Grid Grid.Column="2">
     <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition Height="30"/><RowDefinition Height="28"/><RowDefinition Height="*"/><RowDefinition Height="9"/><RowDefinition Height="200" MinHeight="130"/></Grid.RowDefinitions>
     <Grid>

@@ -120,6 +120,11 @@ public partial class MainWindow
             Expect(ReferenceEquals(selected, Map.FolderInView(tile.Node)), "First map click did not select the highlighted folder at the displayed level.");
             await Map.ClickAtAsync(point);
             Expect(ReferenceEquals(selected, tile.Node) && ReferenceEquals(current, folder) && raster == Map.RasterRevision, "Second separate click navigated or did not show file details.");
+            SelectNode(null);
+            await Map.ClickAtAsync(point, control: true);
+            Expect(selected?.Identity == Map.FolderInView(tile.Node)?.Identity, "Ctrl+click did not select the same folder as a regular click.");
+            await Map.ClickAtAsync(point, control: true);
+            Expect(ReferenceEquals(selected, tile.Node) && ReferenceEquals(current, folder), "A second Ctrl+click did not select the file in place.");
             var group = Map.FolderInView(tile.Node)!;
             var neighbor = Map.CurrentLayout.Tiles.First(t => !t.IsGroup && t.Node.Identity != tile.Node.Identity &&
                 Map.FolderInView(t.Node)?.Identity == group.Identity && t.Bounds.Width > 5 && t.Bounds.Height > 5);

@@ -5,7 +5,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>Canopy</AssemblyName>
     <RootNamespace>Canopy.App</RootNamespace>
-    <Version>1.4.23-gpu</Version>
+    <Version>1.4.24-gpu</Version>
     <Product>Canopy Storage Viewer</Product>
     <Description>Windows disk space analyzer with shaded folder treemaps</Description>
     <Copyright>Copyright (c) 2026 Canopy contributors</Copyright>
@@ -22,9 +22,11 @@
     <ItemGroup>
       <_CoreRuntime Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.NuGetPackageId)' == 'Microsoft.NETCore.App.Runtime.$(RuntimeIdentifier)'" />
       <_DesktopRuntime Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.NuGetPackageId)' == 'Microsoft.WindowsDesktop.App.Runtime.$(RuntimeIdentifier)'" />
+      <_ReadmeImage Include="$(MSBuildProjectDirectory)/../../docs/images/buy-me-a-coffee-on-ko-fi.png;$(MSBuildProjectDirectory)/../../docs/images/canopy-storage-viewer.jpg" />
       <_Readme Include="$(MSBuildProjectDirectory)/../../LICENSE;$(MSBuildProjectDirectory)/../../README.md;$(MSBuildProjectDirectory)/../../README.uk.md;$(MSBuildProjectDirectory)/../../THIRD-PARTY.md" />
     </ItemGroup>
     <Error Condition="'@(_CoreRuntime)' == '' or '@(_DesktopRuntime)' == ''" Text="Cannot locate the runtime packs required to package the license notices." />
+    <Copy SourceFiles="@(_ReadmeImage)" DestinationFolder="$(PublishDir)/docs/images" />
     <Copy SourceFiles="@(_Readme)" DestinationFolder="$(PublishDir)" />
     <Copy SourceFiles="$(MSBuildSDKsPath)/../../../LICENSE.txt" DestinationFiles="$(PublishDir)/licenses/DOTNET-LIBRARY.txt" />
     <Copy SourceFiles="@(_CoreRuntime->'%(PackageDirectory)/LICENSE.TXT')" DestinationFiles="$(PublishDir)/licenses/DOTNET-MIT.txt" />

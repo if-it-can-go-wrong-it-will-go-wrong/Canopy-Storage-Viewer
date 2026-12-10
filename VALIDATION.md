@@ -1,6 +1,6 @@
 # Checking a Windows build
 
-The 1.4.23 GPU preview passed 344 core checks in each build script. The WPF interaction suite passed with CPU rendering and with hardware rendering on an NVIDIA GeForce RTX 4080 SUPER. Both portable builds were produced from this source on Windows x64.
+For the 1.4.24 release, verify all 344 core checks and run the WPF interaction suite with both CPU and GPU rendering. The interaction checks cover folder-first selection, Ctrl + click, one-level and direct-folder navigation, and the English and Ukrainian map guide.
 
 Run `.\Build-Gpu.ps1 -RunTests` on Windows x64 with .NET 10, the Visual C++ x64 tools and a Windows SDK. For a CPU build, run `.\Build.ps1 -RunTests`. The scanner tests create isolated fixtures under `work`. Use an NTFS volume for the sparse-file and hard-link checks. The symbolic-link case depends on the account's Windows permissions.
 

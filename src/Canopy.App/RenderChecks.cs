@@ -62,6 +62,7 @@ public partial class MainWindow
         await languageChangeTask;
         RootVisual.UpdateLayout();
         double languageMs = languageWatch.Elapsed.TotalMilliseconds;
+        Require(MapGuideHeading.Text == "MAP CONTROLS", "The map gesture guide did not switch to English.");
         Require(UiText.IsEnglish && Equals(ScanButton.Content, "Scan") && Equals(FilterButton.Content, "Filters"), "Language selector did not update primary controls.");
         Require(DetailOther.Text.Contains("Allocated:") && CapacityText.Text.StartsWith("of ") &&
             !LogicalHint.Text.Any(c => c >= '\u0400' && c <= '\u04ff'), "Dynamic details or summary stayed in Ukrainian.");
@@ -102,6 +103,7 @@ public partial class MainWindow
         }
         LanguageCombo.SelectedIndex = 0;
         await languageChangeTask;
+        Require(MapGuideHeading.Text == "КЛІКИ НА КАРТІ", "The map gesture guide did not switch back to Ukrainian.");
         Require(!UiText.IsEnglish && Equals(ScanButton.Content, "Сканувати") && DetailOther.Text.StartsWith("Виділено:"), "Switching back to Ukrainian failed.");
         Require(Map.RasterRevision == revision && ReferenceEquals(result, originalScan), "Switching back rebuilt the scan.");
         await CheckAiActionAsync(png);

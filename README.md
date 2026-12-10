@@ -6,9 +6,9 @@
 
 Canopy shows where your disk space goes on Windows. The area of each tile shows how much space an item occupies. Tiles in the same folder share a shaded surface, so a folder with thousands of small files still stands out. Colors identify file types. Canopy works with SSDs, hard drives, USB drives and Windows network shares.
 
-![Full Canopy window with the shaded disk map, drive list, selected folder details and largest files](docs/images/canopy-storage-viewer-1.4.23.jpg)
+![Full Canopy window with the map controls above the drive list, shaded disk map and selected folder details](docs/images/canopy-storage-viewer.jpg)
 
-*Canopy 1.4.23 showing the Studio Archive demo. The highlighted Field Recordings folder contains 72 audio files.*
+*Canopy 1.4.24 showing the Studio Archive demo. The highlighted Field Recordings folder contains 72 audio files.*
 
 ## Why I built it
 
@@ -16,10 +16,10 @@ I used SequoiaView for years. What I liked most was being able to spot a whole f
 
 ## Quick start
 
-1. On 64-bit Windows 10 or 11, extract the entire Canopy ZIP and run `Canopy.exe`. The portable build includes .NET. Keep `CanopyGpuNative.dll` next to the executable to use the GPU renderer.
-2. Select a drive on the left, or enter a folder or network path such as `\\server\share` in the address bar. The map fills in as Canopy reads. The **Free** bar shows capacity for the whole drive.
-3. Click a group to inspect its folder. Click again within that group to inspect a file. Double-click to go one level deeper. **Ctrl + double-click** jumps to the folder containing the file under the pointer. **Alt + ↑** goes back up.
-4. Click a row in **Largest 100** to locate that file. **Errors** lists paths Canopy could not read and the reason. **F5** refreshes the open folder. **Esc** stops scanning.
+1. **Scan.** Extract the Windows x64 ZIP and run `Canopy.exe`. Select a drive or paste a folder path in the address bar and press **Enter**. The map appears as Canopy reads. Press **Esc** to stop.
+2. **Select.** Click a group on the map to see its folder details. Further clicks in that group select individual files. **Ctrl + click** does the same. In the file tables, one click selects the exact row. Right-click a tile for available actions.
+3. **Explore.** **Double-click** a group to open one folder level. **Ctrl + double-click** a file tile to jump to the folder that contains it. **Alt + ↑** goes up one level.
+4. **Clean up.** In the details pane, check the selected path, choose **Delete** and review the confirmation. The deleted tile stays marked on the map. Press **F5** to refresh the open folder.
 
 **File size** is the logical length. **Allocated on disk** uses storage reported by the file system, counting known hard links once. An allocation total marked **≥** is a lower bound. Open the selected item's details to see its path before renaming it or asking Windows to delete it.
 
